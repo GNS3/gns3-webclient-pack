@@ -7,6 +7,7 @@ Client pack to use with the web Ui via protocol handlers
 The GNS3 WebClient currently support these URL schemes:
 
  * `gns3+telnet` for Telnet consoles
+ * `gns3+ssh` for SSH consoles
  * `gns3+vnc` for VNC consoles
  * `gns3+spice` for SPICE consoles
  * `gns3+pcap` for packet captures
@@ -23,6 +24,10 @@ URLs can include the following parameters:
 **Telnet console with all parameters**
 
 `gns3+telnet://localhost:6000?name=R1&project_id=1234&node_id=5678`
+
+**SSH console**
+
+`gns3+ssh://localhost:5002?name=R1`
 
 **VNC console**
 
@@ -124,6 +129,7 @@ cat <<EOF >/etc/opt/chrome/policies/managed/allow_gns3_protocols.json
 {
   "URLAllowlist": [
     "gns3+telnet:*",
+    "gns3+ssh:*",
     "gns3+vnc:*",
     "gns3+spice:*", 
     "gns3+pcap:*" 
@@ -137,5 +143,5 @@ EOF
 Run the following in a terminal.
 
 ```
-defaults write com.google.Chrome URLWhitelist -array 'gns3+telnet://*' 'gns3+vnc://*' 'gns3+spice://*' 'gns3+pcap://*'
+defaults write com.google.Chrome URLWhitelist -array 'gns3+telnet://*' 'gns3+ssh://*' 'gns3+vnc://*' 'gns3+spice://*' 'gns3+pcap://*'
 ```

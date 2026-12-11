@@ -51,7 +51,7 @@ def install_mime_types():
         # install the gns3-webclient-launcher.desktop file
         desktop_file = get_resource("linux/applications/gns3-webclient-launcher.desktop")
         desktop_dst_path = applications_location / "gns3-webclient-launcher.desktop"
-        if not desktop_dst_path.exists():
+        if not desktop_dst_path.exists() or desktop_dst_path.read_bytes() != Path(desktop_file).read_bytes():
             print(f"Installing {desktop_file} resource file to {desktop_dst_path}")
             shutil.copy(desktop_file, desktop_dst_path)
         else:
