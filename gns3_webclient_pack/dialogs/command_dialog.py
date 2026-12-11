@@ -21,6 +21,7 @@ from gns3_webclient_pack.qt import QtGui, QtWidgets
 from gns3_webclient_pack.local_config import LocalConfig
 from gns3_webclient_pack.ui.command_dialog_ui import Ui_uiCommandDialog
 from gns3_webclient_pack.settings import (PRECONFIGURED_TELNET_COMMANDS,
+                                          PRECONFIGURED_SSH_COMMANDS,
                                           PRECONFIGURED_VNC_COMMANDS,
                                           PRECONFIGURED_SPICE_COMMANDS,
                                           CUSTOM_COMMANDS_SETTINGS)
@@ -37,7 +38,7 @@ class CommandDialog(QtWidgets.QDialog, Ui_uiCommandDialog):
 
     def __init__(self, parent, console_type="telnet", current=None):
         """
-        :params console_type: telnet, serial, vnc or spice
+        :params console_type: telnet, ssh, serial, vnc or spice
         :params current: Current console command
         """
         super().__init__(parent)
@@ -63,6 +64,9 @@ class CommandDialog(QtWidgets.QDialog, Ui_uiCommandDialog):
 
         if self._console_type == "telnet":
             self._consoles = copy.copy(PRECONFIGURED_TELNET_COMMANDS)
+            self._consoles.update(self._settings[self._console_type])
+        elif self._console_type == "ssh":
+            self._consoles = copy.copy(PRECONFIGURED_SSH_COMMANDS)
             self._consoles.update(self._settings[self._console_type])
         elif self._console_type == "vnc":
             self._consoles = copy.copy(PRECONFIGURED_VNC_COMMANDS)

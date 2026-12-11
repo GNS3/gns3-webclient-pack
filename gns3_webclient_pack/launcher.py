@@ -179,6 +179,9 @@ def launcher(argv):
     if url.scheme == "gns3+telnet":
         command_line = command_settings["telnet_command"]
         log.info('Launching Telnet command: "{}"'.format(command_line))
+    elif url.scheme == "gns3+ssh":
+        command_line = command_settings["ssh_command"]
+        log.info('Launching SSH command: "{}"'.format(command_line))
     elif url.scheme == "gns3+vnc":
         if url.port and url.port < 5900:
             raise LauncherError("VNC requires a port superior or equal to 5900, current port is '{}'".format(url.port))

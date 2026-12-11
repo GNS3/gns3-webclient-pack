@@ -51,6 +51,25 @@ def test_telnet_command_no_port_on_windows(local_config):
         proc.assert_called_once_with("telnet localhost", env=os.environ)
 
 
+def test_ssh_command_on_linux(local_config):
+
+    local_config.loadSectionSettings("CommandsSettings", {"ssh_command": "ssh -p {port} gns3@{host}"})
+    with patch('subprocess.Popen') as proc, \
+            patch('os.environ', new={}), \
+            patch('sys.platform', new="linux"):
+        launcher("gns3+ssh://localhost:6000?name=R1")
+        proc.assert_called_once_with(shlex.split("ssh -p 6000 gns3@localhost"), env=os.environ)
+
+
+def test_ssh_command_on_windows(local_config):
+
+    local_config.loadSectionSettings("CommandsSettings", {"ssh_command": "ssh -p {port} gns3@{host}"})
+    with patch('subprocess.Popen') as proc, \
+            patch('sys.platform', new="win"):
+        launcher("gns3+ssh://localhost:6000")
+        proc.assert_called_once_with("ssh -p 6000 gns3@localhost", env=os.environ)
+
+
 def test_vnc_command_with_params(local_config):
 
     local_config.loadSectionSettings("CommandsSettings", {"vnc_command": "vncviewer {host} {port} {name} {project_id} {node_id} {display} {url}"})
