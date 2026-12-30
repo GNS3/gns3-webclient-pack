@@ -20,6 +20,7 @@ Default general settings.
 """
 
 import os
+import re
 import sys
 import distro
 import shutil
@@ -177,6 +178,18 @@ else:
         elif shutil.which("x-terminal-emulator"):
             DEFAULT_TELNET_COMMAND = 'x-terminal-emulator -T "{name}" -e "telnet {host} {port}"'
 
+# Pre-configured SSH console commands on various OSes, made from the Telnet ones.
+# GNS3 SSH consoles accept any user without authentication and get a new host key each time a node starts.
+SSH_CLIENT_COMMAND = "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile={} -o LogLevel=ERROR -p {{port}} gns3@{{host}}".format(
+    "NUL" if sys.platform.startswith("win") else "/dev/null")
+TELNET_CLIENT_PATTERN = re.compile(r"(?<![\w-])telnet {host} {port}")
+PRECONFIGURED_SSH_COMMANDS = {name.replace("Telnet", "SSH"): TELNET_CLIENT_PATTERN.sub(SSH_CLIENT_COMMAND, command)
+                              for name, command in PRECONFIGURED_TELNET_COMMANDS.items() if TELNET_CLIENT_PATTERN.search(command)}
+if TELNET_CLIENT_PATTERN.search(DEFAULT_TELNET_COMMAND):
+    DEFAULT_SSH_COMMAND = TELNET_CLIENT_PATTERN.sub(SSH_CLIENT_COMMAND, DEFAULT_TELNET_COMMAND)
+else:
+    DEFAULT_SSH_COMMAND = SSH_CLIENT_COMMAND
+
 # Pre-configured VNC console commands on various OSes
 if sys.platform.startswith("win"):
     # Windows
@@ -273,6 +286,7 @@ GENERAL_SETTINGS = {
 
 COMMANDS_SETTINGS = {
     "telnet_command": DEFAULT_TELNET_COMMAND,
+    "ssh_command": DEFAULT_SSH_COMMAND,
     "vnc_command": DEFAULT_VNC_COMMAND,
     "spice_command": DEFAULT_SPICE_COMMAND,
     "pcap_command": DEFAULT_PACKET_CAPTURE_READER_COMMAND
@@ -280,6 +294,7 @@ COMMANDS_SETTINGS = {
 
 CUSTOM_COMMANDS_SETTINGS = {
     "telnet": {},
+    "ssh": {},
     "vnc": {},
     "spice": {}
 }

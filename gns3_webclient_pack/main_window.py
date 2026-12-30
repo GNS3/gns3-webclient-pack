@@ -69,6 +69,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
         # button connections
         self.uiTelnetCommandPushButton.clicked.connect(self._telnetCommandSlot)
+        self.uiSSHCommandPushButton.clicked.connect(self._sshCommandSlot)
         self.uiVNCCommandPushButton.clicked.connect(self._vncCommandSlot)
         self.uiSPICECommandPushButton.clicked.connect(self._spiceCommandSlot)
         self.uiPacketCaptureCommandPushButton.clicked.connect(self._packetCaptureCommandSlot)
@@ -90,11 +91,13 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         # command settings
         self._commands_settings = self._local_config.loadSectionSettings("CommandsSettings", COMMANDS_SETTINGS)
         self.uiTelnetCommandLineEdit.setText(self._commands_settings["telnet_command"])
+        self.uiSSHCommandLineEdit.setText(self._commands_settings["ssh_command"])
         self.uiVNCCommandLineEdit.setText(self._commands_settings["vnc_command"])
         self.uiSPICECommandLineEdit.setText(self._commands_settings["spice_command"])
         self.uiPacketCaptureCommandLineEdit.setText(self._commands_settings["pcap_command"])
         self.uiPacketCaptureCommandLineEdit.textChanged.connect(self._commandChangedSlot)
         self.uiTelnetCommandLineEdit.textChanged.connect(self._commandChangedSlot)
+        self.uiSSHCommandLineEdit.textChanged.connect(self._commandChangedSlot)
         self.uiVNCCommandLineEdit.textChanged.connect(self._commandChangedSlot)
         self.uiSPICECommandLineEdit.textChanged.connect(self._commandChangedSlot)
 
@@ -175,6 +178,16 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         if ok:
             self.uiTelnetCommandLineEdit.setText(cmd)
 
+    def _sshCommandSlot(self):
+        """
+        Slot to set a chosen SSH command.
+        """
+
+        cmd = self.uiSSHCommandLineEdit.text()
+        (ok, cmd) = CommandDialog.getCommand(self, console_type="ssh", current=cmd)
+        if ok:
+            self.uiSSHCommandLineEdit.setText(cmd)
+
     def _vncCommandSlot(self):
         """
         Slot to set a chosen VNC command.
@@ -212,6 +225,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
         # save command settings
         self._commands_settings["telnet_command"] = self.uiTelnetCommandLineEdit.text().strip()
+        self._commands_settings["ssh_command"] = self.uiSSHCommandLineEdit.text().strip()
         self._commands_settings["vnc_command"] = self.uiVNCCommandLineEdit.text().strip()
         self._commands_settings["spice_command"] = self.uiSPICECommandLineEdit.text().strip()
         self._commands_settings["pcap_command"] = self.uiPacketCaptureCommandLineEdit.text().strip()
@@ -236,6 +250,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         """
 
         self.uiTelnetCommandLineEdit.setText(COMMANDS_SETTINGS["telnet_command"])
+        self.uiSSHCommandLineEdit.setText(COMMANDS_SETTINGS["ssh_command"])
         self.uiVNCCommandLineEdit.setText(COMMANDS_SETTINGS["vnc_command"])
         self.uiSPICECommandLineEdit.setText(COMMANDS_SETTINGS["spice_command"])
         self.uiPacketCaptureCommandLineEdit.setText(COMMANDS_SETTINGS["pcap_command"])
